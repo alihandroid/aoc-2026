@@ -1,11 +1,31 @@
 advent_of_code::solution!(2);
 
+const COLORS: &str = "roygbv";
+const NUM_COLORS: u16 = COLORS.len() as u16;
+
 pub fn part_one(input: &str) -> Option<u64> {
-    None
+    let colors = parse_input(input);
+    let mut cursor = 0_u16;
+
+    for next in colors {
+        let next = next as u16;
+        let current_color = cursor % NUM_COLORS;
+        if next == current_color {
+            cursor += NUM_COLORS;
+        } else {
+            cursor += (next + NUM_COLORS - current_color) % NUM_COLORS;
+        }
+    }
+
+    Some(cursor as u64)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
     None
+}
+
+fn parse_input(input: &str) -> Vec<u8> {
+    input.trim().as_bytes().iter().map(|&b| COLORS.as_bytes().iter().position(|&c| c == b).unwrap() as u8).collect::<Vec<u8>>()
 }
 
 #[cfg(test)]
