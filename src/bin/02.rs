@@ -28,15 +28,12 @@ pub fn part_one(input: &str) -> Option<u64> {
 pub fn part_two(input: &str) -> Option<u64> {
     let colors = parse_input(input);
 
-    let mut counts = [0; NUM_COLORS as usize];
-    for c in 0..NUM_COLORS {
-        counts[c as usize] = colors.iter().map(|&b| (pos(&b) == c) as u16).sum();
-    }
-
     let mut distance = colors.len() as u16 * NUM_COLORS;
 
-    let last_color = (1..NUM_COLORS)
-        .find(|&c| counts[c as usize] > 0)
+    let last_color = b"oygbv"
+        .iter()
+        .find(|&c| colors.contains(c))
+        .map(pos)
         .unwrap_or(NUM_COLORS);
 
     distance -= NUM_COLORS - last_color;
