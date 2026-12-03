@@ -1,84 +1,71 @@
 advent_of_code::solution!(3);
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let mut num_squares = 0_u32;
+    let mut num_squares = 0;
     let map_size = input.lines().next()?.len();
+    let grid = input.as_bytes();
+    let is_tree = |row: usize, col: usize| grid[row * (map_size + 1) + col] == b'#';
 
-    for square_size in 2..=map_size {
-        for row in 0..=map_size - square_size {
-            for col in 0..=map_size - square_size {
-                if input.as_bytes()[row * (map_size + 1) + col] == b'#'
-                    && input.as_bytes()[row * (map_size + 1) + col + square_size - 1] == b'#'
-                    && input.as_bytes()[(row + square_size - 1) * (map_size + 1) + col] == b'#'
-                    && input.as_bytes()
-                        [(row + square_size - 1) * (map_size + 1) + col + square_size - 1]
-                        == b'#'
-                {
+    let mut columns = vec![Vec::new(); map_size];
+    for (col, column) in columns.iter_mut().enumerate() {
+        for row in 0..map_size {
+            if is_tree(row, col) {
+                column.push(row);
+            }
+        }
+    }
+
+    for (col, rows) in columns.iter().enumerate() {
+        for (i, &row) in rows.iter().enumerate() {
+            for &row2 in &rows[i + 1..] {
+                let side = row2 - row;
+                if col + side < map_size && is_tree(row, col + side) && is_tree(row2, col + side) {
                     num_squares += 1;
                 }
             }
         }
     }
 
-    Some(num_squares as u64)
+    Some(num_squares)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let mut num_squares = 0_u32;
+    let mut num_squares = 0;
     let map_size = input.lines().next()?.len();
+    let grid = input.as_bytes();
+    let is_tree = |row: usize, col: usize| grid[row * (map_size + 1) + col] == b'#';
 
-    for square_offset_x in 1..=map_size as i32 {
-        for square_offset_y in 0..=map_size as i32 {
-            for row in 0..=map_size - square_offset_x as usize {
-                for col in 0..=map_size - square_offset_y as usize {
-                    // each edge is rotated 90 deg
-                    let edge1 = (square_offset_x, square_offset_y);
-                    let edge2 = (square_offset_y, -square_offset_x);
-                    let edge3 = (-square_offset_x, -square_offset_y);
-                    let edge4 = (-square_offset_y, square_offset_x);
+    let mut trees = Vec::new();
+    for row in 0..map_size {
+        for col in 0..map_size {
+            if is_tree(row, col) {
+                trees.push((row, col));
+            }
+        }
+    }
 
-                    let point1 = (row as i32, col as i32);
-                    let point2 = (point1.0 + edge1.0, point1.1 + edge1.1);
-                    let point3 = (point2.0 + edge2.0, point2.1 + edge2.1);
-                    let point4 = (point3.0 + edge3.0, point3.1 + edge3.1);
+    // trees are in reading order, so every later tree is below or to the right on the same row
+    for (i, &(row, col)) in trees.iter().enumerate() {
+        for &(row2, col2) in &trees[i + 1..] {
+            if row2 == row || col2 < col {
+                continue;
+            }
+            let dx = col2 - col;
+            let dy = row2 - row;
 
-                    if point2.0 < 0
-                        || point2.1 < 0
-                        || point3.0 < 0
-                        || point3.1 < 0
-                        || point4.0 < 0
-                        || point4.1 < 0
-                    {
-                        continue;
-                    }
+            // shift both trees by the edge rotated 90 degrees to get the other two corners
+            if col >= dy {
+                let (row3, col3) = (row + dx, col - dy);
+                let (row4, col4) = (row2 + dx, col2 - dy);
 
-                    if point2.0 as usize >= map_size
-                        || point2.1 as usize >= map_size
-                        || point3.0 as usize >= map_size
-                        || point3.1 as usize >= map_size
-                        || point4.0 as usize >= map_size
-                        || point4.1 as usize >= map_size
-                    {
-                        continue;
-                    }
-
-                    if input.as_bytes()[point1.0 as usize * (map_size + 1) + point1.1 as usize]
-                        == b'#'
-                        && input.as_bytes()[point2.0 as usize * (map_size + 1) + point2.1 as usize]
-                            == b'#'
-                        && input.as_bytes()[point3.0 as usize * (map_size + 1) + point3.1 as usize]
-                            == b'#'
-                        && input.as_bytes()[point4.0 as usize * (map_size + 1) + point4.1 as usize]
-                            == b'#'
-                    {
-                        num_squares += 1;
-                    }
+                if row4 < map_size && is_tree(row3, col3) && is_tree(row4, col4) {
+                    num_squares += 1;
                 }
             }
         }
     }
 
-    Some(num_squares as u64)
+    Some(num_squares)
 }
 
 #[cfg(test)]
