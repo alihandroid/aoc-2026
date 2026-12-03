@@ -1,7 +1,24 @@
 advent_of_code::solution!(3);
 
 pub fn part_one(input: &str) -> Option<u64> {
-    None
+    let mut num_squares = 0_u32;
+    let map_size = input.lines().next()?.len();
+
+    for square_size in 2..=map_size {
+        for row in 0..=map_size - square_size {
+            for col in 0..=map_size - square_size {
+                if input.as_bytes()[row * (map_size + 1) + col] == b'#'
+                    && input.as_bytes()[row * (map_size + 1) + col + square_size - 1] == b'#'
+                    && input.as_bytes()[(row + square_size - 1) * (map_size + 1) + col] == b'#'
+                    && input.as_bytes()[(row + square_size - 1) * (map_size + 1) + col + square_size - 1] == b'#'
+                {
+                    num_squares += 1;
+                }
+            }
+        }
+    }
+
+    Some(num_squares as u64)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
