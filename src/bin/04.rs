@@ -1,26 +1,36 @@
 advent_of_code::solution!(4);
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let sum = input.lines().fold(0, |acc, line| acc + solve(line));
+    let mut instructions = vec![0; input.len()];
+    let sum = input
+        .lines()
+        .map(|line| solve(line, &mut instructions))
+        .sum();
     Some(sum)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let sum = solve(input.replace("\n", "").as_str());
+    let mut instructions = vec![0; input.len()];
+    let sum = solve(input.replace("\n", "").as_str(), &mut instructions);
     Some(sum)
 }
 
-fn solve(line: &str) -> u64 {
-    for loop_length in 1..=line.len() {
-        let mut instructions = line.as_bytes()[0..loop_length].to_vec();
+fn solve(line: &str, instructions: &mut [u8]) -> u64 {
+    for loop_length in 1..=line.len() - 1 {
+        instructions[..loop_length].copy_from_slice(&line.as_bytes()[..loop_length]);
+        let mut instruction_index = 0;
         let mut valid = true;
-        for (i, &c) in line.as_bytes().iter().enumerate() {
-            let expected = instructions[i % loop_length];
-            if expected == b'?' && c != b'?' {
-                instructions[i % loop_length] = c;
+        for &c in line.as_bytes() {
+            let expected = &mut instructions[instruction_index];
+            instruction_index += 1;
+            if instruction_index == loop_length {
+                instruction_index = 0;
+            }
+            if *expected == b'?' && c != b'?' {
+                *expected = c;
                 continue;
             }
-            if c != expected && c != b'?' {
+            if c != *expected && c != b'?' {
                 valid = false;
                 break;
             }
@@ -29,7 +39,7 @@ fn solve(line: &str) -> u64 {
             return loop_length as u64;
         }
     }
-    panic!("No valid loop found for line: {}", line);
+    line.len() as u64
 }
 
 #[cfg(test)]
