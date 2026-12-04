@@ -5,6 +5,11 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(sum)
 }
 
+pub fn part_two(input: &str) -> Option<u64> {
+    let sum = solve(input.replace("\n", "").as_str());
+    Some(sum)
+}
+
 fn solve(line: &str) -> u64 {
     for loop_length in 1..=line.len() {
         let mut instructions = line.as_bytes()[0..loop_length].to_vec();
@@ -25,10 +30,6 @@ fn solve(line: &str) -> u64 {
         }
     }
     panic!("No valid loop found for line: {}", line);
-}
-
-pub fn part_two(input: &str) -> Option<u64> {
-    None
 }
 
 #[cfg(test)]
@@ -92,10 +93,18 @@ mod tests {
     }
 
     #[test]
-    fn test_part_two() {
+    fn test_part_two_example_8() {
         let result = part_two(&advent_of_code::template::read_file_part(
-            "examples", DAY, 1,
+            "examples", DAY, 8,
         ));
-        assert_eq!(result, None);
+        assert_eq!(result, Some(16));
+    }
+
+    #[test]
+    fn test_part_two_example_9() {
+        let result = part_two(&advent_of_code::template::read_file_part(
+            "examples", DAY, 9,
+        ));
+        assert_eq!(result, Some(16));
     }
 }
